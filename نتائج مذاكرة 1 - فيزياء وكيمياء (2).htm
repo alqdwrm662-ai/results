@@ -1,0 +1,900 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>نتائج المذاكرة – الفيزياء والكيمياء | الصف التاسع</title>
+
+  <!-- Google Font (Arabic-friendly) -->
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ===========================
+       Global styles & variables
+       =========================== */
+    :root{
+      --teal: #2aa6a3;            /* calm teal */
+      --teal-2: #3fb0ad;
+      --mint: #e8f8f6;            /* light mint */
+      --dark: #0f1720;            /* near black */
+      --muted: #6b7280;           /* dark gray */
+      --soft-white: #fbfcfd;
+      --glass-bg: rgba(255,255,255,0.06);
+      --glass-border: rgba(255,255,255,0.12);
+      --card-radius: 14px;
+      --shadow: 0 8px 30px rgba(15,23,32,0.35);
+      --glass-shadow: 0 6px 20px rgba(10,20,25,0.25);
+      --accent-glow: 0 6px 30px rgba(47,168,165,0.18);
+    }
+
+    *{box-sizing:border-box}
+    html,body{
+      height:100%;
+      margin:0;
+      font-family: 'Cairo', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg, #071018 0%, #071a1b 40%, #052022 100%);
+      color:var(--soft-white);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.45;
+      direction:rtl;
+    }
+
+    /* ===========================
+       Subtle animated background
+       - SVG layers and floating elements
+       =========================== */
+    .bg-canvas{
+      position:fixed;
+      inset:0;
+      z-index:0;
+      pointer-events:none;
+      overflow:hidden;
+    }
+    /* floating particle common */
+    .particle{
+      position:absolute;
+      border-radius:50%;
+      opacity:0.9;
+      mix-blend-mode:screen;
+      filter:blur(6px);
+      animation:floatUp linear infinite;
+    }
+    @keyframes floatUp{
+      from{transform:translateY(30vh) scale(0.8); opacity:0}
+      10%{opacity:0.6}
+      50%{opacity:0.9}
+      to{transform:translateY(-30vh) scale(1.05); opacity:0}
+    }
+
+    /* ===========================
+       Page layout
+       =========================== */
+    .container{
+      position:relative;
+      z-index:2;
+      max-width:1100px;
+      margin:48px auto;
+      padding:28px;
+    }
+
+    header{
+      display:flex;
+      gap:20px;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:28px;
+    }
+
+    /* Animated luxury header */
+    .hero{
+      flex:1;
+      background: linear-gradient(135deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:16px;
+      padding:22px;
+      display:flex;
+      gap:18px;
+      align-items:center;
+      box-shadow:var(--shadow);
+      border:1px solid rgba(255,255,255,0.04);
+      position:relative;
+      overflow:visible;
+    }
+
+    .hero .title{
+      flex:1;
+    }
+    .hero h1{
+      margin:0;
+      font-size:20px;
+      font-weight:700;
+      color:var(--soft-white);
+      letter-spacing:0.2px;
+    }
+    .hero p{
+      margin:6px 0 0 0;
+      color:var(--mint);
+      opacity:0.95;
+      font-size:13px;
+    }
+
+    /* decorative molecular canvas */
+    .molecule{
+      width:160px;
+      height:100px;
+      flex-shrink:0;
+      position:relative;
+    }
+    /* small formulas faint */
+    .formulas{
+      position:absolute;
+      inset:auto 12px 8px auto;
+      font-size:11px;
+      color:rgba(255,255,255,0.06);
+      transform:translateY(6px);
+      line-height:1.2;
+      text-align:left;
+    }
+
+    /* Teacher card (minimal) */
+    .teacher-card{
+      width:260px;
+      min-width:220px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:12px;
+      padding:14px;
+      display:flex;
+      gap:12px;
+      align-items:center;
+      border:1px solid rgba(255,255,255,0.04);
+      box-shadow:var(--glass-shadow);
+    }
+    .teacher-avatar{
+      width:56px;
+      height:56px;
+      border-radius:12px;
+      background:linear-gradient(135deg,var(--teal),var(--teal-2));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:700;
+      color:#042022;
+      font-size:18px;
+      box-shadow:var(--accent-glow);
+    }
+    .teacher-info{
+      font-size:13px;
+      color:var(--soft-white);
+    }
+    .teacher-info .name{font-weight:700}
+    .teacher-info .role{color:var(--mint); font-size:12px; margin-top:4px}
+
+    /* ===========================
+       Main interactive area
+       =========================== */
+    main{
+      margin-top:18px;
+      display:grid;
+      grid-template-columns: 1fr 360px;
+      gap:20px;
+      align-items:start;
+    }
+
+    /* Left: input & result area */
+    .panel{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:16px;
+      padding:20px;
+      box-shadow:var(--shadow);
+      border:1px solid rgba(255,255,255,0.04);
+      min-height:320px;
+    }
+
+    .search-area{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      margin-bottom:18px;
+    }
+    .search-area input{
+      flex:1;
+      padding:12px 14px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,0.06);
+      background:rgba(255,255,255,0.02);
+      color:var(--soft-white);
+      outline:none;
+      font-size:15px;
+    }
+    .search-area button{
+      padding:12px 16px;
+      border-radius:12px;
+      border:none;
+      background:linear-gradient(180deg,var(--teal),var(--teal-2));
+      color:#042022;
+      font-weight:700;
+      cursor:pointer;
+      box-shadow:var(--accent-glow);
+      transition:transform .18s ease;
+    }
+    .search-area button:active{transform:translateY(2px)}
+
+    /* Result glass card */
+    .result-card{
+      margin-top:8px;
+      border-radius:14px;
+      padding:18px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+      border:1px solid rgba(255,255,255,0.06);
+      box-shadow:var(--glass-shadow);
+      display:none; /* shown dynamically */
+      position:relative;
+      overflow:visible;
+    }
+
+    .result-header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .student-name{
+      font-size:18px;
+      font-weight:700;
+      color:var(--soft-white);
+    }
+    .tier-badge{
+      padding:8px 12px;
+      border-radius:999px;
+      background:rgba(255,255,255,0.03);
+      color:var(--mint);
+      font-weight:700;
+      font-size:13px;
+      border:1px solid rgba(255,255,255,0.04);
+      display:flex;
+      gap:8px;
+      align-items:center;
+    }
+
+    /* Scores layout */
+    .scores{
+      display:flex;
+      gap:12px;
+      margin-top:14px;
+      flex-wrap:wrap;
+    }
+    .score-item{
+      flex:1 1 220px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));
+      border-radius:12px;
+      padding:12px;
+      border:1px solid rgba(255,255,255,0.03);
+    }
+    .score-item h4{margin:0; font-size:13px; color:var(--mint)}
+    .score-value{
+      margin-top:8px;
+      font-weight:700;
+      font-size:20px;
+      color:var(--soft-white);
+    }
+
+    /* progress bar */
+    .progress{
+      margin-top:10px;
+      height:10px;
+      background:rgba(255,255,255,0.03);
+      border-radius:999px;
+      overflow:hidden;
+    }
+    .progress > span{
+      display:block;
+      height:100%;
+      background:linear-gradient(90deg,var(--teal),#6fe0d9);
+      border-radius:999px;
+      box-shadow:var(--accent-glow);
+      width:0%;
+      transition:width 1.2s cubic-bezier(.2,.9,.3,1);
+    }
+
+    /* circular average indicator */
+    .avg-circle{
+      width:120px;
+      height:120px;
+      border-radius:999px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:radial-gradient(circle at 30% 20%, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border:1px solid rgba(255,255,255,0.04);
+      box-shadow:var(--glass-shadow);
+      flex-shrink:0;
+    }
+    .avg-number{
+      font-size:22px;
+      font-weight:800;
+      color:var(--soft-white);
+    }
+    .avg-label{font-size:12px; color:var(--muted); margin-top:6px}
+
+    /* motivational message */
+    .message{
+      margin-top:14px;
+      padding:12px;
+      border-radius:10px;
+      background:linear-gradient(90deg, rgba(47,168,165,0.06), rgba(255,255,255,0.01));
+      color:var(--soft-white);
+      border:1px solid rgba(47,168,165,0.06);
+      font-size:14px;
+      line-height:1.4;
+    }
+
+    /* Reflection sentence */
+    .reflection{
+      margin-top:14px;
+      font-size:13px;
+      color:var(--mint);
+      opacity:0.95;
+      text-align:center;
+      padding-top:8px;
+      border-top:1px dashed rgba(255,255,255,0.03);
+    }
+
+    /* Right column: quick list of students */
+    .sidebar{
+      position:sticky;
+      top:28px;
+      align-self:start;
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:12px;
+      padding:14px;
+      border:1px solid rgba(255,255,255,0.04);
+      box-shadow:var(--glass-shadow);
+    }
+    .student-list h3{margin:0 0 10px 0; font-size:15px}
+    .student-item{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      padding:8px;
+      border-radius:10px;
+      cursor:pointer;
+      transition:background .12s ease, transform .08s ease;
+    }
+    .student-item:hover{background:rgba(255,255,255,0.02); transform:translateY(-3px)}
+    .student-dot{
+      width:44px;
+      height:44px;
+      border-radius:10px;
+      background:linear-gradient(135deg,var(--teal),var(--teal-2));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:#042022;
+      font-weight:700;
+    }
+    .student-meta{font-size:14px}
+    .student-meta .name{font-weight:700}
+    .student-meta .sub{font-size:12px; color:var(--muted)}
+
+    /* Footer */
+    footer{
+      margin-top:28px;
+      padding:18px;
+      border-radius:12px;
+      background:linear-gradient(180deg,#031617,#021214);
+      color:rgba(255,255,255,0.85);
+      border-top:1px solid rgba(255,255,255,0.03);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .socials{display:flex; gap:12px; align-items:center}
+    .socials a{
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      padding:8px 10px;
+      border-radius:10px;
+      background:rgba(255,255,255,0.02);
+      color:var(--soft-white);
+      text-decoration:none;
+      font-size:13px;
+      border:1px solid rgba(255,255,255,0.03);
+    }
+    .divider{height:1px; background:rgba(255,255,255,0.03); margin:12px 0; border-radius:2px}
+
+    /* Responsive */
+    @media (max-width:980px){
+      main{grid-template-columns:1fr}
+      .teacher-card{display:none}
+      .container{padding:18px}
+    }
+    @media (max-width:520px){
+      .hero h1{font-size:16px}
+      .molecule{display:none}
+      .avg-circle{width:100px;height:100px}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===========================
+       Animated background layer
+       (SVG + floating particles)
+       =========================== -->
+  <div class="bg-canvas" aria-hidden="true">
+    <!-- Soft glowing particles (decorative) -->
+    <div class="particle" style="width:220px;height:220px;left:6%;top:60%;background:radial-gradient(circle,#2aa6a3,#3fb0ad); animation-duration:28s;"></div>
+    <div class="particle" style="width:160px;height:160px;left:78%;top:70%;background:radial-gradient(circle,#2aa6a3,#6fe0d9); animation-duration:34s;"></div>
+    <div class="particle" style="width:120px;height:120px;left:40%;top:10%;background:radial-gradient(circle,#3fb0ad,#9ff0e8); animation-duration:30s;"></div>
+
+    <!-- Subtle SVG molecules and atoms -->
+    <svg width="100%" height="100%" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" style="position:absolute; inset:0; opacity:0.12; filter:blur(2px);">
+      <defs>
+        <linearGradient id="g1" x1="0" x2="1">
+          <stop offset="0" stop-color="#2aa6a3"/>
+          <stop offset="1" stop-color="#6fe0d9"/>
+        </linearGradient>
+      </defs>
+      <!-- molecular lines -->
+      <g stroke="url(#g1)" stroke-width="1.6" fill="none">
+        <circle cx="180" cy="120" r="18" />
+        <circle cx="240" cy="80" r="10" />
+        <line x1="180" y1="120" x2="240" y2="80" />
+        <circle cx="860" cy="200" r="14" />
+        <circle cx="920" cy="160" r="8" />
+        <line x1="860" y1="200" x2="920" y2="160" />
+        <circle cx="540" cy="360" r="22" />
+        <circle cx="600" cy="320" r="12" />
+        <line x1="540" y1="360" x2="600" y2="320" />
+      </g>
+
+      <!-- faint physics formulas -->
+      <g font-size="18" fill="#ffffff" opacity="0.06">
+        <text x="40" y="40">E = mc²</text>
+        <text x="200" y="60">F = ma</text>
+        <text x="420" y="90">λ = h/p</text>
+        <text x="760" y="50">Δx·Δp ≥ ħ/2</text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- ===========================
+       Main content container
+       =========================== -->
+  <div class="container" role="main">
+    <header>
+      <div class="hero" aria-hidden="false">
+        <div class="title">
+          <h1>نتائج المذاكرة – الفيزياء والكيمياء | الصف التاسع</h1>
+        </div>
+
+        <!-- decorative molecule (animated via CSS/JS) -->
+        <div class="molecule" aria-hidden="true">
+          <svg viewBox="0 0 160 100" width="160" height="100">
+            <defs>
+              <linearGradient id="mg" x1="0" x2="1">
+                <stop offset="0" stop-color="#2aa6a3"/>
+                <stop offset="1" stop-color="#6fe0d9"/>
+              </linearGradient>
+            </defs>
+            <g stroke="url(#mg)" stroke-width="2" fill="none" stroke-linecap="round">
+              <circle cx="30" cy="30" r="8" fill="#2aa6a3" opacity="0.95"/>
+              <circle cx="70" cy="20" r="6" fill="#6fe0d9" opacity="0.95"/>
+              <circle cx="110" cy="40" r="10" fill="#3fb0ad" opacity="0.95"/>
+              <line x1="30" y1="30" x2="70" y2="20" />
+              <line x1="70" y1="20" x2="110" y2="40" />
+              <line x1="110" y1="40" x2="30" y2="30" />
+            </g>
+          </svg>
+          <div class="formulas">ذرات · جزيئات · قوانين</div>
+        </div>
+      </div>
+
+      <!-- Teacher identity card -->
+      <aside class="teacher-card" aria-label="هوية المدرس">
+        <div class="teacher-avatar" aria-hidden="true">MA</div>
+        <div class="teacher-info">
+          <div class="name">Mohammad Alkaddour</div>
+          <div class="role">طالب هندسة مدنية</div>
+          <div style="margin-top:6px; font-size:12px; color:var(--muted)">
+            مدرس رياضيات · فيزياء · كيمياء
+            <div style="font-size:11px; color:rgba(255,255,255,0.6); margin-top:6px">مصمم ومُنتج محتوى تعليمي</div>
+          </div>
+        </div>
+      </aside>
+    </header>
+
+    <main>
+      <!-- Left panel: input and dynamic result -->
+      <section class="panel" aria-labelledby="panel-title">
+        <h2 id="panel-title" style="margin:0 0 12px 0; font-size:16px">ابحثي عن نتيجتك</h2>
+
+        <!-- Input area -->
+        <div class="search-area" role="search" aria-label="بحث عن الطالبة">
+          <input id="studentName" type="text" placeholder="أدخلي اسمك" aria-label="أدخلي اسمك" />
+          <button id="showBtn" aria-label="عرض النتيجة">عرض النتيجة</button>
+        </div>
+
+        <!-- Result card (hidden until search) -->
+        <div id="resultCard" class="result-card" role="region" aria-live="polite" aria-hidden="true">
+          <div class="result-header">
+            <div>
+              <div class="student-name" id="resName">اسم الطالبة</div>
+              <div style="font-size:12px; color:var(--muted); margin-top:6px">الصف التاسع · مادة الفيزياء والكيمياء</div>
+            </div>
+            <div class="tier-badge" id="tierBadge">
+              <span id="tierIcon">★</span>
+              <span id="tierText">فئة</span>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:14px; align-items:center; margin-top:14px; flex-wrap:wrap;">
+            <!-- Scores -->
+            <div style="flex:1; min-width:260px;">
+              <div class="scores">
+                <div class="score-item" aria-hidden="false">
+                  <h4>الفيزياء</h4>
+                  <div class="score-value" id="physScore">-- / 100</div>
+                  <div class="progress" aria-hidden="true">
+                    <span id="physBar" style="width:0%"></span>
+                  </div>
+                </div>
+
+                <div class="score-item">
+                  <h4>الكيمياء</h4>
+                  <div class="score-value" id="chemScore">-- / 100</div>
+                  <div class="progress">
+                    <span id="chemBar" style="width:0%"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Average circle -->
+            <div style="display:flex; flex-direction:column; align-items:center; gap:6px;">
+              <div class="avg-circle" aria-hidden="false">
+                <div style="text-align:center">
+                  <div class="avg-number" id="avgNumber">--</div>
+                  <div class="avg-label">المعدل العام</div>
+                </div>
+              </div>
+              <div style="font-size:12px; color:var(--muted); margin-top:6px">تقدير إنجازك بطريقة داعمة</div>
+            </div>
+          </div>
+
+          <!-- Motivational message -->
+          <div class="message" id="motivation">
+            رسالة تحفيزية ستظهر هنا بعد عرض النتيجة.
+          </div>
+
+          <!-- Reflection -->
+          <div class="reflection" id="reflection">
+            المثابرة والجهد المستمر طريق النمو الطويل.
+          </div>
+        </div>
+
+        <!-- Not found / guidance -->
+        <div id="notFound" style="display:none; margin-top:12px; color:var(--mint); font-size:14px">
+          لم يتم العثور على اسم مطابق. تأكدي من كتابة الاسم بالكامل أو اختصاره كما هو مسجل.
+        </div>
+      </section>
+
+      <!-- Right sidebar: quick list -->
+      <aside class="sidebar" aria-label="قائمة الطالبات">
+        <div class="student-list">
+          <h3>قائمة الطالبات</h3>
+
+          <!-- Each item clickable to show result -->
+          <div class="student-item" data-name="أميرة عموري" tabindex="0">
+            <div class="student-dot">أع</div>
+            <div class="student-meta">
+              <div class="name">أميرة عموري</div>
+              <div class="sub">الفيزياء 84 · الكيمياء 60</div>
+            </div>
+          </div>
+
+          <div class="student-item" data-name="سجى الحمود" tabindex="0">
+            <div class="student-dot">سج</div>
+            <div class="student-meta">
+              <div class="name">سجى الحمود</div>
+              <div class="sub">الفيزياء 74 · الكيمياء 65</div>
+            </div>
+          </div>
+
+          <div class="student-item" data-name="هبة الحمود" tabindex="0">
+            <div class="student-dot">هب</div>
+            <div class="student-meta">
+              <div class="name">هبة الحمود</div>
+              <div class="sub">الفيزياء 88 · الكيمياء 50</div>
+            </div>
+          </div>
+
+          <div class="student-item" data-name="سارة الحمود" tabindex="0">
+            <div class="student-dot">سح</div>
+            <div class="student-meta">
+              <div class="name">سارة الحمود</div>
+              <div class="sub">الفيزياء 85 · الكيمياء 72</div>
+            </div>
+          </div>
+
+        </div>
+      </aside>
+    </main>
+
+    <!-- Footer -->
+    <footer aria-label="تذييل الصفحة">
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        <div style="font-weight:700">Mohammad Alkaddour</div>
+        <div style="font-size:13px; color:var(--muted)">عمل تعليمي احترافي · تصميم راقٍ</div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; align-items:flex-start; gap:8px;">
+        <div class="divider" style="width:100%"></div>
+        <div class="socials" role="navigation" aria-label="روابط التواصل الاجتماعي">
+          <a href="https://www.facebook.com/profile.php?id=100044969843769" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+            Facebook
+          </a>
+          <a href="https://www.instagram.com/mohammadkaddour3075/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+            Instagram
+          </a>
+          <a href="https://youtube.com/@alkaddourtechlife?si=tfd4Zk8kfoKpnLit" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
+            YouTube
+          </a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===========================
+       JavaScript: data + interactions
+       - All offline, single-file
+       - Clean, commented
+       =========================== -->
+  <script>
+    /*************************************************************************
+     * بيانات الطالبات (ثابتة ومحددة من قبل المستخدم)
+     * استخدم هذه البيانات كما هي بالضبط كما طُلب
+     *************************************************************************/
+    const students = [
+      { name: "أميرة عموري", physics: 84, chemistry: 60 },
+      { name: "سجى الحمود", physics: 74, chemistry: 65 },
+      { name: "هبة الحمود", physics: 88, chemistry: 50 },
+      { name: "سارة الحمود", physics: 85, chemistry: 72 }
+    ];
+
+    /*************************************************************************
+     * عناصر DOM
+     *************************************************************************/
+    const input = document.getElementById('studentName');
+    const showBtn = document.getElementById('showBtn');
+    const resultCard = document.getElementById('resultCard');
+    const notFound = document.getElementById('notFound');
+
+    const resName = document.getElementById('resName');
+    const physScore = document.getElementById('physScore');
+    const chemScore = document.getElementById('chemScore');
+    const physBar = document.getElementById('physBar');
+    const chemBar = document.getElementById('chemBar');
+    const avgNumber = document.getElementById('avgNumber');
+    const motivation = document.getElementById('motivation');
+    const tierText = document.getElementById('tierText');
+    const tierIcon = document.getElementById('tierIcon');
+    const tierBadge = document.getElementById('tierBadge');
+    const reflection = document.getElementById('reflection');
+
+    /*************************************************************************
+     * مساعدة: حساب المتوسط وتحديد الفئة والرسالة التحفيزية
+     *************************************************************************/
+    function calculateAverage(p, c){
+      return Math.round(((p + c) / 2) * 10) / 10; // دقة عشرية واحدة
+    }
+
+    // توليد رسالة تحفيزية مخصصة بناءً على المتوسط
+    function generateMessage(avg, name){
+      // نستخدم مجموعة من الرسائل لكل نطاق لتجنب التكرار
+      const messages = {
+        excellent: [
+          `ما شاء الله، إنجاز واضح. استمري على هذا النهج مع التوكل والعمل.`,
+          `جهدك يثمر، والحمد لله على هذا التقدم. حافظي على وتيرتك بثقة.`,
+          `نتيجة مميزة تعكس استعدادك؛ استثمري هذا الزخم في خطواتك القادمة.`
+        ],
+        strong: [
+          `أداء جيد جداً؛ تقديرك للجهد واضح. استمري في تنظيم وقتك ومراجعتك.`,
+          `تقدّم ثابت ومبشر. ركزي على نقاط الضعف الصغيرة وستصلين لأهدافك.`,
+          `أنتِ على الطريق الصحيح؛ اجمعي بين الثقة والمثابرة لتحققي المزيد.`
+        ],
+        steady: [
+          `جهد محترم، ومع بعض التركيز الإضافي ستتحسن النتائج بإذن الله.`,
+          `خطوة جيدة؛ خصصي وقتاً قصيراً يومياً لمراجعة المفاهيم الصعبة.`,
+          `تقدّم ملحوظ، لا تقلقي من الأخطاء فكلها فرص للتعلم والنمو.`
+        ],
+        support: [
+          `أهم ما في الأمر هو الاستمرار؛ لا تفقدي الأمل، فالتقدم يحتاج وقتاً وصبراً.`,
+          `ابدئي بخطوات صغيرة ومحددة، وستلاحظين تحسناً تدريجياً بإذن الله.`,
+          `جهدك مهم، وطلب العلم عبادة؛ خذي نفساً عميقاً وابدئي بخطة بسيطة.`
+        ]
+      };
+
+      // اختيار الرسالة حسب النطاق
+      if (avg >= 85) {
+        return pick(messages.excellent);
+      } else if (avg >= 75) {
+        return pick(messages.strong);
+      } else if (avg >= 65) {
+        return pick(messages.steady);
+      } else {
+        return pick(messages.support);
+      }
+    }
+
+    // اختيار عنصر عشوائي من مصفوفة (لتقليل التكرار)
+    function pick(arr){
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    // تحديد شارة الفئة (مظهر محترم وغير تنافسي)
+    function determineTier(avg){
+      if (avg >= 85) return { text: 'مستوى متقدم', icon: '★' };
+      if (avg >= 75) return { text: 'مستوى جيد جداً', icon: '☆' };
+      if (avg >= 65) return { text: 'مستوى جيد', icon: '✦' };
+      return { text: 'مستوى متدرّج', icon: '✺' };
+    }
+
+    /*************************************************************************
+     * عرض النتيجة مع انتقالات سلسة ورسوم متحركة للمؤشرات
+     *************************************************************************/
+    function showResult(student){
+      // حسابات
+      const p = student.physics;
+      const c = student.chemistry;
+      const avg = calculateAverage(p, c);
+
+      // تحديث النصوص
+      resName.textContent = student.name;
+      physScore.textContent = `${p} / 100`;
+      chemScore.textContent = `${c} / 100`;
+      avgNumber.textContent = `${avg}`;
+
+      // شارة الفئة
+      const tier = determineTier(avg);
+      tierText.textContent = tier.text;
+      tierIcon.textContent = tier.icon;
+
+      // ألوان الشارة خفيفة حسب الفئة
+      if (avg >= 85) {
+        tierBadge.style.background = 'linear-gradient(90deg, rgba(47,168,165,0.08), rgba(255,255,255,0.01))';
+        tierBadge.style.color = 'var(--mint)';
+      } else if (avg >= 75) {
+        tierBadge.style.background = 'linear-gradient(90deg, rgba(47,168,165,0.06), rgba(255,255,255,0.01))';
+        tierBadge.style.color = 'var(--mint)';
+      } else {
+        tierBadge.style.background = 'linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01))';
+        tierBadge.style.color = 'var(--mint)';
+      }
+
+      // تحفيز: رسالة مخصصة
+      motivation.textContent = generateMessage(avg, student.name);
+
+      // جملة تأملية بعد النتيجة (إنسانية، مختصرة)
+      reflection.textContent = "المثابرة والجهد المستمر طريق النمو؛ الإيمان والعمل معاً يثمران بمرور الوقت.";
+
+      // إظهار البطاقة مع تأثير زجاجي وانتقال
+      resultCard.style.display = 'block';
+      resultCard.setAttribute('aria-hidden','false');
+      resultCard.style.opacity = 0;
+      resultCard.style.transform = 'translateY(8px)';
+      setTimeout(()=>{ resultCard.style.transition = 'opacity .45s ease, transform .45s cubic-bezier(.2,.9,.3,1)'; resultCard.style.opacity = 1; resultCard.style.transform = 'translateY(0)'; }, 20);
+
+      // تحريك أشرطة التقدم تدريجياً
+      // عرض النسبة كنسبة مئوية
+      const physPct = Math.max(0, Math.min(100, p));
+      const chemPct = Math.max(0, Math.min(100, c));
+
+      // إعادة ضبط العرض قبل التحريك
+      physBar.style.width = '0%';
+      chemBar.style.width = '0%';
+
+      // تأخير بسيط ثم تعبئة الأشرطة
+      setTimeout(()=>{ physBar.style.width = physPct + '%'; }, 120);
+      setTimeout(()=>{ chemBar.style.width = chemPct + '%'; }, 220);
+
+      // لمسة بصرية: توهج خفيف على الدائرة حسب المعدل
+      const glow = (avg >= 85) ? '0 10px 40px rgba(47,168,165,0.22)' : '0 8px 30px rgba(47,168,165,0.14)';
+      document.querySelector('.avg-circle').style.boxShadow = glow;
+    }
+
+    /*************************************************************************
+     * البحث عن الطالبة (مطابقة اسمية بسيطة)
+     *************************************************************************/
+    function findStudentByName(query){
+      if (!query) return null;
+      const normalized = query.trim();
+      // مطابقة اسمية كاملة أو جزئية (حساسة للحروف العربية)
+      return students.find(s => s.name === normalized) || students.find(s => s.name.includes(normalized)) || null;
+    }
+
+    /*************************************************************************
+     * أحداث التفاعل: زر البحث + قائمة الطالبات
+     *************************************************************************/
+    showBtn.addEventListener('click', ()=>{
+      const name = input.value.trim();
+      const found = findStudentByName(name);
+      if (found){
+        notFound.style.display = 'none';
+        showResult(found);
+      } else {
+        // إذا لم يُدخل اسم، نعرض رسالة توجيهية
+        if (!name){
+          notFound.textContent = 'أدخلي اسمك في الحقل ثم اضغطي "عرض النتيجة".';
+        } else {
+          notFound.textContent = 'لم يتم العثور على اسم مطابق. تأكدي من الكتابة كما هو مسجل.';
+        }
+        notFound.style.display = 'block';
+        resultCard.style.display = 'none';
+        resultCard.setAttribute('aria-hidden','true');
+      }
+    });
+
+    // دعم الضغط على Enter داخل الحقل
+    input.addEventListener('keydown', (e)=>{
+      if (e.key === 'Enter') { showBtn.click(); }
+    });
+
+    // ربط عناصر القائمة لعرض النتيجة عند النقر
+    document.querySelectorAll('.student-item').forEach(item=>{
+      item.addEventListener('click', ()=>{
+        const name = item.getAttribute('data-name');
+        input.value = name;
+        showBtn.click();
+      });
+      // دعم الوصول عبر لوحة المفاتيح
+      item.addEventListener('keydown', (e)=>{
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          item.click();
+        }
+      });
+    });
+
+    /*************************************************************************
+     * تحسينات صغيرة: عند التحميل، نعرض بطاقة فارغة مع دعوة لطيفة
+     *************************************************************************/
+    window.addEventListener('load', ()=>{
+      // عرض بطاقة افتراضية خفيفة لتشجيع الاستخدام
+      resultCard.style.display = 'block';
+      resultCard.setAttribute('aria-hidden','false');
+      resName.textContent = 'مرحباً بكِ';
+      physScore.textContent = '-- / 100';
+      chemScore.textContent = '-- / 100';
+      avgNumber.textContent = '--';
+      motivation.textContent = 'أدخلي اسمك أو اختاريه من القائمة لعرض نتيجة مخصصة وداعمة.';
+      reflection.textContent = 'النتائج لحظة في رحلة طويلة؛ الجهد المستمر هو الأهم.';
+      // إخفاء بعد قليل لتترك المجال للبحث
+      setTimeout(()=>{ resultCard.style.display = 'none'; resultCard.setAttribute('aria-hidden','true'); }, 1400);
+    });
+
+    /*************************************************************************
+     * لمسات جمالية: حركة خفيفة للرأس (ذرات متحركة)
+     * هذه الحركات بسيطة ومصممة لتكون هادئة وغير مشتتة
+     *************************************************************************/
+    (function animateMolecule(){
+      const svg = document.querySelector('.molecule svg');
+      if (!svg) return;
+      let t = 0;
+      function tick(){
+        t += 0.01;
+        const nodes = svg.querySelectorAll('circle');
+        nodes.forEach((c, i)=>{
+          const r = 6 + Math.sin(t * (0.8 + i*0.3)) * 3;
+          c.setAttribute('r', Math.abs(r));
+        });
+        requestAnimationFrame(tick);
+      }
+      tick();
+    })();
+
+  </script>
+</body>
+</html>
